@@ -15,18 +15,18 @@ export default function OgImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
-          background: "#050507",
-          color: "#ece8e1",
+          background: "#070809",
+          color: "#f0ede6",
           padding: 80,
         }}
       >
-        <div style={{ fontSize: 28, letterSpacing: 6, textTransform: "uppercase", color: "#9a958c" }}>
-          Portfolio
+        <div style={{ fontSize: 24, letterSpacing: 6, textTransform: "uppercase", color: "#949aa4" }}>
+          Interactive AI / RAG Portfolio
         </div>
-        <div style={{ fontSize: 76, fontWeight: 700, marginTop: 16 }}>{site.name}</div>
-        <div style={{ fontSize: 34, color: "#d7ff3f", marginTop: 12 }}>{site.title}</div>
-        <div style={{ fontSize: 24, color: "#9a958c", marginTop: 28, maxWidth: 860 }}>
-          Python · FastAPI · LangChain · RAG · TypeScript · Node.js
+        <div style={{ fontSize: 78, fontWeight: 700, marginTop: 18 }}>{site.name}</div>
+        <div style={{ fontSize: 34, color: "#c9f23d", marginTop: 12 }}>{site.title}</div>
+        <div style={{ fontSize: 24, color: "#949aa4", marginTop: 28, maxWidth: 920 }}>
+          Hybrid RAG · BM25 + Vector RRF · JD Fit Analyzer · Rank 13 Radiology · 1M RPS Node.js
         </div>
       </div>
     ),

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Sans, Syne } from "next/font/google";
+import { DM_Sans, JetBrains_Mono, Syne } from "next/font/google";
 import { JsonLd } from "@/components/json-ld";
 import { ThemeProvider } from "@/lib/theme";
 import { site } from "@/lib/site";
@@ -14,6 +14,12 @@ const display = Syne({
 const sans = DM_Sans({
   subsets: ["latin"],
   variable: "--font-sans",
+  weight: ["400", "500", "600", "700"],
+});
+
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
   weight: ["400", "500", "600"],
 });
 
@@ -58,11 +64,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`dark ${display.variable} ${sans.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`dark ${display.variable} ${sans.variable} ${mono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <JsonLd />
       </head>
-      <body className="bg-background font-sans text-foreground antialiased">
+      <body className="bg-background font-sans text-foreground antialiased selection:bg-accent selection:text-accent-fg">
         <ThemeProvider>
           <div className="grain" aria-hidden />
           {children}
