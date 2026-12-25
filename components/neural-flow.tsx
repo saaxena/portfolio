@@ -59,15 +59,15 @@ export function NeuralFlow() {
           })}
         </div>
 
-        <div className="mt-5 grid gap-5 rounded-2xl border border-line bg-background/70 p-5 md:grid-cols-12 md:items-center">
-          <div className="md:col-span-6">
+        <div className="mt-5 grid gap-5 rounded-2xl border border-line bg-background/70 p-4 sm:p-5 md:grid-cols-12 md:items-center">
+          <div className="min-w-0 md:col-span-6">
             <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent">
               Stage {current.index} · {current.label}
             </p>
             <p className="mt-2 text-sm leading-relaxed text-foreground/90">{current.description}</p>
           </div>
-          <div className="md:col-span-6">
-            <pre className="overflow-x-auto rounded-xl border border-line bg-surface p-4 font-mono text-xs leading-6 text-foreground/90">
+          <div className="min-w-0 md:col-span-6">
+            <pre className="slim-scroll overflow-x-auto rounded-xl border border-line bg-surface p-3.5 font-mono text-[11px] leading-6 text-foreground/90 sm:p-4 sm:text-xs">
               <code>{current.snippet}</code>
             </pre>
           </div>

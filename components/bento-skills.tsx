@@ -27,7 +27,7 @@ export function BentoSkills() {
                   key={label}
                   type="button"
                   onClick={() => setSelected(label)}
-                  className={`rounded-full border px-3 py-1 font-mono text-[11px] transition ${
+                  className={`min-h-[36px] rounded-full border px-3 py-1 font-mono text-[11px] transition sm:min-h-[30px] ${
                     active
                       ? "border-accent/50 bg-accent-soft text-accent"
                       : "border-line text-mute hover:border-line-strong hover:text-foreground"

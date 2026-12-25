@@ -154,12 +154,16 @@ export function CommandPalette({
                     onClose();
                   }
                 }}
-                placeholder="Jump to section, copy contact, or ask the RAG engine..."
-                className="w-full bg-transparent text-sm text-foreground placeholder:text-dim focus:outline-none"
+                placeholder="Jump or ask the RAG engine..."
+                className="min-w-0 flex-1 bg-transparent text-base text-foreground placeholder:text-dim focus:outline-none sm:text-sm"
               />
-              <kbd className="rounded border border-line px-1.5 py-0.5 font-mono text-[10px] text-dim">
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-lg border border-line px-2 py-1 font-mono text-[10px] text-dim hover:text-foreground"
+              >
                 ESC
-              </kbd>
+              </button>
             </div>
 
             <div className="slim-scroll max-h-[60vh] overflow-y-auto p-2">

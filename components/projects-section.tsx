@@ -52,24 +52,24 @@ function RadiologySimulator() {
             </button>
           ))}
         </div>
-        <div className="inline-flex rounded-xl border border-line bg-background p-1 font-mono text-[11px]">
+        <div className="flex w-full flex-wrap gap-1 rounded-xl border border-line bg-background p-1 font-mono text-[11px] sm:inline-flex sm:w-auto">
           <button
             type="button"
             onClick={() => setMode("naive")}
-            className={`rounded-lg px-2.5 py-1 transition ${
+            className={`min-h-[38px] flex-1 rounded-lg px-2.5 py-1.5 text-center transition sm:min-h-0 sm:flex-none sm:py-1 ${
               mode === "naive" ? "bg-warn/15 text-warn" : "text-mute hover:text-foreground"
             }`}
           >
-            Naive Rewrite (RES {current.naiveRes})
+            Naive (RES {current.naiveRes})
           </button>
           <button
             type="button"
             onClick={() => setMode("delta")}
-            className={`rounded-lg px-2.5 py-1 transition ${
+            className={`min-h-[38px] flex-1 rounded-lg px-2.5 py-1.5 text-center transition sm:min-h-0 sm:flex-none sm:py-1 ${
               mode === "delta" ? "bg-ok/15 text-ok" : "text-mute hover:text-foreground"
             }`}
           >
-            Template Patch (RES {current.patchedRes})
+            Patched (RES {current.patchedRes})
           </button>
         </div>
       </div>
@@ -425,7 +425,7 @@ export function ProjectsSection() {
                   <button
                     type="button"
                     onClick={() => setOpenProject(project)}
-                    className="inline-flex items-center gap-2 rounded-xl bg-foreground px-4 py-2 text-xs font-medium text-background transition hover:bg-accent hover:text-accent-fg"
+                    className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-foreground px-4 py-2 text-xs font-medium text-background transition hover:bg-accent hover:text-accent-fg sm:min-h-[36px]"
                   >
                     <Play className="h-3 w-3 fill-current" />
                     {lab?.label ?? "Inspect System"}
@@ -436,7 +436,7 @@ export function ProjectsSection() {
                       href={project.href}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 font-mono text-xs text-accent transition hover:underline"
+                      className="inline-flex min-h-[38px] items-center gap-1 font-mono text-xs text-accent transition hover:underline"
                     >
                       Open live <ArrowUpRight className="h-3.5 w-3.5" />
                     </a>
@@ -450,33 +450,34 @@ export function ProjectsSection() {
         })}
       </div>
 
-      {/* Case Study Interactive Modal */}
+      {/* Case Study Interactive Modal with sticky header for mobile */}
       <AnimatePresence>
         {openProject && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
             onClick={() => setOpenProject(null)}
           >
             <motion.div
-              initial={{ opacity: 0, y: 18, scale: 0.98 }}
+              initial={{ opacity: 0, y: 24, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 12, scale: 0.98 }}
+              exit={{ opacity: 0, y: 16, scale: 0.98 }}
               transition={{ duration: 0.2 }}
               onClick={(e) => e.stopPropagation()}
-              className="slim-scroll max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-line-strong bg-surface p-6 shadow-2xl md:p-8"
+              className="flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl border border-line-strong bg-surface shadow-2xl sm:max-h-[88vh] sm:rounded-3xl"
               role="dialog"
               aria-modal="true"
               aria-labelledby="lab-modal-title"
             >
-              <div className="flex items-start justify-between gap-4 border-b border-line pb-5">
-                <div>
-                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent">
+              {/* Sticky header keeps Close button always reachable while scrolling diffs */}
+              <div className="flex shrink-0 items-start justify-between gap-3 border-b border-line bg-surface px-5 py-4 sm:px-7 sm:py-5">
+                <div className="min-w-0">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent sm:text-[11px]">
                     Interactive Lab · {openProject.metric}
                   </p>
-                  <h3 id="lab-modal-title" className="mt-1.5 font-display text-2xl font-semibold text-foreground">
+                  <h3 id="lab-modal-title" className="mt-1 font-display text-lg font-semibold leading-snug text-foreground sm:text-2xl">
                     {openProject.title}
                   </h3>
                   <p className="mt-1 text-xs text-mute">
@@ -487,37 +488,37 @@ export function ProjectsSection() {
                   type="button"
                   onClick={() => setOpenProject(null)}
                   aria-label="Close lab modal"
-                  className="rounded-full border border-line p-2 text-mute transition hover:border-line-strong hover:text-foreground"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-background/60 text-foreground transition hover:border-line-strong hover:text-accent"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              <div className="mt-6">
+              <div className="slim-scroll flex-1 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
                 {openProject.slug === "radiology-report-generation" && <RadiologySimulator />}
                 {openProject.slug === "node-1m-rps" && <ThroughputSimulator />}
                 {openProject.slug === "document-intelligence" && <ChunkingSimulator />}
                 {openProject.slug === "faq-detect" && <FaqSemanticSimulator />}
-              </div>
 
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-                <div className="flex flex-wrap gap-1.5">
-                  {openProject.stack.map((item) => (
-                    <span key={item} className="rounded border border-line px-2 py-0.5 font-mono text-[10px] text-dim">
-                      {item}
-                    </span>
-                  ))}
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+                  <div className="flex flex-wrap gap-1.5">
+                    {openProject.stack.map((item) => (
+                      <span key={item} className="rounded border border-line px-2 py-0.5 font-mono text-[10px] text-dim">
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                  {openProject.href && (
+                    <a
+                      href={openProject.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex min-h-[38px] items-center gap-1 text-xs font-medium text-accent hover:underline"
+                    >
+                      Open live app <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  )}
                 </div>
-                {openProject.href && (
-                  <a
-                    href={openProject.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
-                  >
-                    Open live app <ArrowUpRight className="h-3.5 w-3.5" />
-                  </a>
-                )}
               </div>
             </motion.div>
           </motion.div>

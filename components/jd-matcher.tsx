@@ -66,7 +66,7 @@ export function JdMatcher() {
       <Reveal delay={0.05}>
         <div className="surface-panel mt-10 grid overflow-hidden rounded-3xl divide-y divide-line lg:grid-cols-12 lg:divide-x lg:divide-y-0">
           {/* Left: JD Input */}
-          <div className="flex flex-col p-5 md:p-7 lg:col-span-5">
+          <div className="flex min-w-0 flex-col p-4 sm:p-5 md:p-7 lg:col-span-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-mute">
                 <FileText className="h-3.5 w-3.5 text-accent" />
@@ -78,7 +78,7 @@ export function JdMatcher() {
                   setJdText("");
                   setActiveSampleId(null);
                 }}
-                className="font-mono text-[11px] text-dim transition hover:text-foreground"
+                className="min-h-[34px] px-2 font-mono text-[11px] text-dim transition hover:text-foreground"
               >
                 Clear
               </button>
@@ -95,7 +95,7 @@ export function JdMatcher() {
                       setJdText(sample.text);
                       setActiveSampleId(sample.id);
                     }}
-                    className={`rounded-full border px-2.5 py-1 text-[11px] transition ${
+                    className={`min-h-[36px] rounded-full border px-3 py-1 text-[11px] transition sm:min-h-[28px] sm:px-2.5 ${
                       active
                         ? "border-accent/50 bg-accent-soft text-accent"
                         : "border-line text-mute hover:border-line-strong hover:text-foreground"
@@ -114,16 +114,16 @@ export function JdMatcher() {
                 setJdText(e.target.value);
                 setActiveSampleId(null);
               }}
-              rows={11}
+              rows={9}
               placeholder="Paste any AI, ML, RAG, Backend, or Forward Deployed Engineer JD here..."
-              className="slim-scroll mt-4 flex-1 resize-none rounded-2xl border border-line-strong bg-background p-4 font-mono text-xs leading-6 text-foreground placeholder:text-dim focus:border-accent focus:outline-none"
+              className="slim-scroll mt-4 flex-1 resize-none rounded-2xl border border-line-strong bg-background p-3.5 font-mono text-base leading-6 text-foreground placeholder:text-dim focus:border-accent focus:outline-none sm:p-4 sm:text-xs"
             />
 
             <div className="mt-4 flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={handleCopyBrief}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-accent px-4 py-2.5 text-xs font-medium text-accent-fg transition hover:brightness-105"
+                className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-accent px-4 py-2.5 text-xs font-medium text-accent-fg transition hover:brightness-105"
               >
                 {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                 {copied ? "Brief Copied" : "Copy 30s Brief"}
@@ -131,7 +131,7 @@ export function JdMatcher() {
               <button
                 type="button"
                 onClick={handleDownloadBrief}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line-strong px-4 py-2.5 text-xs text-foreground transition hover:border-accent hover:text-accent"
+                className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-line-strong px-4 py-2.5 text-xs text-foreground transition hover:border-accent hover:text-accent"
               >
                 <Download className="h-3.5 w-3.5" />
                 Export
@@ -140,7 +140,7 @@ export function JdMatcher() {
           </div>
 
           {/* Right: Structured Fit Output */}
-          <div className="flex flex-col gap-6 p-5 md:p-7 lg:col-span-7">
+          <div className="flex min-w-0 flex-col gap-6 p-4 sm:p-5 md:p-7 lg:col-span-7">
             {/* Top score strip */}
             <div className="flex flex-wrap items-center justify-between gap-5">
               <div className="flex items-center gap-5">

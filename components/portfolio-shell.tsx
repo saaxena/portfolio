@@ -65,8 +65,8 @@ export function PortfolioShell() {
   };
 
   return (
-    <div id="top" className="relative min-h-screen overflow-x-hidden bg-background">
-      <div className="ambient-wash pointer-events-none absolute inset-x-0 top-0 h-[900px]" aria-hidden />
+    <div id="top" className="relative min-h-screen overflow-x-clip bg-background">
+      <div className="ambient-wash pointer-events-none absolute inset-x-0 top-0 h-[760px] md:h-[900px]" aria-hidden />
       <Nav onOpenPalette={() => setPaletteOpen(true)} />
 
       <CommandPalette
@@ -76,51 +76,51 @@ export function PortfolioShell() {
       />
 
       {/* HERO */}
-      <section className="relative mx-auto max-w-6xl px-6 pb-16 pt-32 md:px-8 md:pb-24 md:pt-36">
-        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-7">
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-mute">
+      <section className="relative mx-auto max-w-6xl px-4 pb-14 pt-24 sm:px-6 md:px-8 md:pb-24 md:pt-36">
+        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-10">
+          <div className="min-w-0 lg:col-span-7">
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-mute sm:text-[11px] sm:tracking-[0.18em]">
               {site.location} · Backend &amp; Generative AI Engineer
             </p>
-            <h1 className="mt-5 font-display text-5xl font-semibold leading-[0.96] tracking-[-0.04em] text-foreground sm:text-6xl lg:text-[4.6rem]">
+            <h1 className="mt-4 break-words font-display text-[2.65rem] font-semibold leading-[0.98] tracking-[-0.04em] text-foreground sm:mt-5 sm:text-6xl lg:text-[4.6rem]">
               {site.name}
             </h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-foreground/90 sm:text-xl">
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-foreground/90 sm:mt-5 sm:text-xl">
               I engineer scalable backends, hybrid RAG pipelines, and deterministic LLM systems built for real
               production load.
             </p>
-            <p className="mt-4 max-w-lg text-sm leading-relaxed text-mute">
+            <p className="mt-3 max-w-lg text-sm leading-relaxed text-mute sm:mt-4">
               Skip the static resume. Query my career through a live BM25 + vector RAG engine below, paste your job
               description for an honest role-fit audit, or launch interactive labs for each system I shipped.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-7 flex flex-wrap items-center gap-2.5 sm:mt-8 sm:gap-3">
               <a
                 href="#rag"
-                className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-medium text-accent-fg transition hover:brightness-105"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-accent-fg transition hover:brightness-105"
               >
-                <Sparkles className="h-4 w-4" />
+                <Sparkles className="h-4 w-4 shrink-0" />
                 Try Live RAG Engine
               </a>
               <a
                 href="#jd-matcher"
-                className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface px-5 py-3 text-sm text-foreground transition hover:border-accent hover:text-accent"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-line-strong bg-surface px-5 py-2.5 text-sm text-foreground transition hover:border-accent hover:text-accent"
               >
-                Match a Job Description
-                <ArrowDownRight className="h-4 w-4" />
+                Match a JD
+                <ArrowDownRight className="h-4 w-4 shrink-0" />
               </a>
               <button
                 type="button"
                 onClick={() => setPaletteOpen(true)}
-                className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-3 font-mono text-xs text-mute transition hover:border-line-strong hover:text-foreground"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-line px-4 py-2.5 font-mono text-xs text-mute transition hover:border-line-strong hover:text-foreground"
               >
-                <Search className="h-3.5 w-3.5" />
+                <Search className="h-3.5 w-3.5 shrink-0" />
                 <span>⌘K</span>
               </button>
             </div>
           </div>
 
-          <div className="lg:col-span-5">
+          <div className="min-w-0 lg:col-span-5">
             <HeroRagPreview onOpenFullRag={openRagWithQuery} />
           </div>
         </div>
@@ -273,15 +273,15 @@ export function PortfolioShell() {
               <div className="mt-8 flex flex-wrap gap-3">
                 <a
                   href={`mailto:${site.email}`}
-                  className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-medium text-accent-fg transition hover:brightness-105"
+                  className="inline-flex min-h-[44px] max-w-full items-center gap-2 rounded-full bg-accent px-5 py-3 text-xs font-medium text-accent-fg transition hover:brightness-105 sm:text-sm"
                 >
-                  <Mail className="h-4 w-4" />
-                  Email {site.email}
+                  <Mail className="h-4 w-4 shrink-0" />
+                  <span className="truncate">{site.email}</span>
                 </a>
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-background px-5 py-3 text-sm text-foreground transition hover:border-accent hover:text-accent"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-line-strong bg-background px-5 py-3 text-sm text-foreground transition hover:border-accent hover:text-accent"
                 >
                   {emailCopied ? <Check className="h-4 w-4 text-ok" /> : <Copy className="h-4 w-4" />}
                   {emailCopied ? "Email Copied" : "Copy Email"}
@@ -290,7 +290,7 @@ export function PortfolioShell() {
                   href="/llms.txt"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-line bg-background px-5 py-3 font-mono text-xs text-mute transition hover:border-line-strong hover:text-foreground"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-line bg-background px-5 py-3 font-mono text-xs text-mute transition hover:border-line-strong hover:text-foreground"
                 >
                   <FileText className="h-4 w-4" />
                   /llms.txt

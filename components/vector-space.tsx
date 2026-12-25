@@ -90,20 +90,20 @@ export function VectorSpace({
         </span>
       </div>
 
-      <div className="relative overflow-hidden rounded-2xl border border-line bg-background/60">
+      <div className="relative min-w-0 overflow-hidden rounded-2xl border border-line bg-background/60">
         <svg
           viewBox={`0 0 ${W} ${H}`}
-          className="h-[270px] w-full select-none sm:h-[290px]"
+          className="aspect-[560/310] w-full select-none"
           role="img"
           aria-label="2D PCA projection of portfolio knowledge chunks and active query vector"
         >
           {/* Coordinate axes */}
           <line x1={padX} y1={H / 2} x2={W - padX} y2={H / 2} stroke="var(--line)" strokeDasharray="3 5" />
           <line x1={W / 2} y1={padY} x2={W / 2} y2={H - padY} stroke="var(--line)" strokeDasharray="3 5" />
-          <text x={W - padX} y={H / 2 - 6} textAnchor="end" fill="var(--dim)" fontSize="9" fontFamily="var(--font-mono)">
+          <text x={W - padX} y={H / 2 - 8} textAnchor="end" fill="var(--mute)" fontSize="11.5" fontFamily="var(--font-mono)">
             PC1 →
           </text>
-          <text x={W / 2 + 8} y={padY - 12} fill="var(--dim)" fontSize="9" fontFamily="var(--font-mono)">
+          <text x={W / 2 + 8} y={padY - 12} fill="var(--mute)" fontSize="11.5" fontFamily="var(--font-mono)">
             PC2 ↑
           </text>
 
@@ -123,7 +123,7 @@ export function VectorSpace({
                 y2={cy}
                 stroke="var(--accent)"
                 strokeOpacity={isHighlighted ? 0.85 : 0.35}
-                strokeWidth={isHighlighted ? 1.6 : 1}
+                strokeWidth={isHighlighted ? 1.8 : 1.1}
                 strokeDasharray="4 4"
               />
             );
@@ -150,22 +150,22 @@ export function VectorSpace({
                 {isTop ? (
                   <>
                     {isSelected && (
-                      <circle cx={cx} cy={cy} r={14} fill="var(--accent)" fillOpacity={0.16} />
+                      <circle cx={cx} cy={cy} r={16} fill="var(--accent)" fillOpacity={0.16} />
                     )}
                     <circle
                       cx={cx}
                       cy={cy}
-                      r={isSelected ? 10 : 8.5}
+                      r={isSelected ? 12 : 10}
                       fill={isSelected ? "var(--accent)" : "var(--surface)"}
                       stroke="var(--accent)"
-                      strokeWidth={isSelected ? 2 : 1.5}
+                      strokeWidth={isSelected ? 2.2 : 1.7}
                     />
                     <text
                       x={cx}
-                      y={cy + 3.2}
+                      y={cy + 3.8}
                       textAnchor="middle"
                       fill={isSelected ? "var(--accent-fg)" : "var(--accent)"}
-                      fontSize="9.5"
+                      fontSize="11"
                       fontWeight={700}
                       fontFamily="var(--font-mono)"
                     >
@@ -176,10 +176,10 @@ export function VectorSpace({
                   <circle
                     cx={cx}
                     cy={cy}
-                    r={isSelected ? 6.5 : 4}
+                    r={isSelected ? 7.5 : 4.8}
                     fill={isSelected ? "var(--accent)" : color}
                     stroke="var(--bg)"
-                    strokeWidth={1.4}
+                    strokeWidth={1.5}
                   />
                 )}
               </g>
@@ -188,24 +188,24 @@ export function VectorSpace({
 
           {/* Live query beacon */}
           <g>
-            <circle cx={qx} cy={qy} r={16} fill="var(--accent)" fillOpacity={0.14} />
-            <circle cx={qx} cy={qy} r={6.5} fill="var(--accent)" stroke="var(--bg)" strokeWidth={2} />
+            <circle cx={qx} cy={qy} r={18} fill="var(--accent)" fillOpacity={0.14} />
+            <circle cx={qx} cy={qy} r={7.5} fill="var(--accent)" stroke="var(--bg)" strokeWidth={2} />
             <rect
-              x={qx - 21}
-              y={qy + 11}
-              width={42}
-              height={14}
-              rx={4}
+              x={qx - 25}
+              y={qy + 12}
+              width={50}
+              height={17}
+              rx={5}
               fill="var(--surface)"
               stroke="var(--accent)"
-              strokeOpacity={0.6}
+              strokeOpacity={0.65}
             />
             <text
               x={qx}
-              y={qy + 21}
+              y={qy + 24}
               textAnchor="middle"
               fill="var(--accent)"
-              fontSize="8.5"
+              fontSize="10.5"
               fontWeight={700}
               fontFamily="var(--font-mono)"
             >

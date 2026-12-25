@@ -38,7 +38,7 @@ function highlightTerms(text: string, terms: string[]) {
   const parts = text.split(splitRegex);
   return parts.map((part, i) =>
     testRegex.test(part) ? (
-      <mark key={i} className="rounded bg-accent-soft px-0.5 text-accent">
+      <mark key={i} className="rounded bg-accent-soft px-1 font-medium text-foreground ring-1 ring-accent/40">
         {part}
       </mark>
     ) : (
@@ -152,9 +152,9 @@ export function RagStudio({
                 e.preventDefault();
                 submitQuery(input);
               }}
-              className="flex flex-col gap-3 sm:flex-row sm:items-center"
+              className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center"
             >
-              <div className="relative flex-1">
+              <div className="relative min-w-0 flex-1">
                 <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-dim" />
                 <input
                   ref={inputRef}
@@ -162,14 +162,14 @@ export function RagStudio({
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder="Ask about RAG pipelines, Radiology Rank 13, 1M RPS scaling, skills..."
-                  className="w-full rounded-2xl border border-line-strong bg-background py-3 pl-11 pr-4 text-sm text-foreground placeholder:text-dim focus:border-accent focus:outline-none"
+                  placeholder="Ask about RAG, Radiology, 1M RPS, stack..."
+                  className="w-full min-w-0 rounded-2xl border border-line-strong bg-background py-3 pl-11 pr-4 text-base text-foreground placeholder:text-dim focus:border-accent focus:outline-none sm:text-sm"
                 />
               </div>
               <button
                 type="submit"
                 id="rag-submit-btn"
-                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-accent px-5 py-3 text-sm font-medium text-accent-fg transition hover:brightness-105"
+                className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-2xl bg-accent px-5 py-3 text-sm font-medium text-accent-fg transition hover:brightness-105"
               >
                 <Sparkles className="h-4 w-4" />
                 Retrieve
@@ -269,7 +269,7 @@ export function RagStudio({
           {/* Main split workspace: Grounded Answer (left) | Citations / PCA Vector Map (right) */}
           <div className="grid divide-y divide-line lg:grid-cols-12 lg:divide-x lg:divide-y-0">
             {/* Left column: Synthesized grounded response */}
-            <div className="flex flex-col justify-between p-5 md:p-7 lg:col-span-6">
+            <div className="flex min-w-0 flex-col justify-between p-4 sm:p-5 md:p-7 lg:col-span-6">
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-accent">
@@ -362,13 +362,13 @@ export function RagStudio({
             </div>
 
             {/* Right column: Switch between Cited Sources & Live 2D PCA Vector Space */}
-            <div className="flex flex-col p-5 md:p-7 lg:col-span-6">
-              <div className="mb-4 flex items-center justify-between gap-2">
-                <div className="inline-flex rounded-xl border border-line bg-background p-1">
+            <div className="flex min-w-0 flex-col p-4 sm:p-5 md:p-7 lg:col-span-6">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <div className="inline-flex w-full rounded-xl border border-line bg-background p-1 sm:w-auto">
                   <button
                     type="button"
                     onClick={() => setViewMode("citations")}
-                    className={`rounded-lg px-3 py-1.5 font-mono text-[11px] transition ${
+                    className={`min-h-[38px] flex-1 rounded-lg px-3 py-1.5 font-mono text-[11px] transition sm:min-h-0 sm:flex-none ${
                       viewMode === "citations"
                         ? "bg-surface-2 text-foreground"
                         : "text-mute hover:text-foreground"
@@ -379,7 +379,7 @@ export function RagStudio({
                   <button
                     type="button"
                     onClick={() => setViewMode("vector")}
-                    className={`rounded-lg px-3 py-1.5 font-mono text-[11px] transition ${
+                    className={`min-h-[38px] flex-1 rounded-lg px-3 py-1.5 font-mono text-[11px] transition sm:min-h-0 sm:flex-none ${
                       viewMode === "vector"
                         ? "bg-surface-2 text-foreground"
                         : "text-mute hover:text-foreground"
@@ -514,78 +514,144 @@ export function RagStudio({
             </button>
 
             {showTrace && (
-              <div className="overflow-x-auto border-t border-line px-5 py-4 md:px-7">
-                <table className="w-full min-w-[620px] text-left font-mono text-[11px] tabular-nums">
-                  <thead>
-                    <tr className="border-b border-line text-dim">
-                      <th className="pb-2 pr-4 font-normal">Final</th>
-                      <th className="pb-2 pr-4 font-normal">Chunk</th>
-                      <th className="pb-2 pr-4 font-normal">BM25 (Rank)</th>
-                      <th className="pb-2 pr-4 font-normal">Cosine (Rank)</th>
-                      <th className="pb-2 pr-4 font-normal">RRF Score</th>
-                      <th className="pb-2 font-normal text-right">Reranked</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-line/60">
-                    {result.results.map((item) => (
-                      <tr
-                        key={item.chunk.id}
-                        className="cursor-pointer transition hover:bg-foreground/[0.03]"
-                        onClick={() => {
-                          setActiveCitation(item.finalRank);
-                          setActiveChunkId(item.chunk.id);
-                          setViewMode("citations");
-                        }}
-                      >
-                        <td className="py-2.5 pr-4">
-                          <span className="text-accent">#{item.finalRank}</span>
-                          {item.rankDelta !== 0 && (
-                            <span
-                              className={`ml-1.5 text-[10px] ${
-                                item.rankDelta > 0 ? "text-ok" : "text-dim"
-                              }`}
-                            >
-                              {item.rankDelta > 0 ? `↑${item.rankDelta}` : `↓${Math.abs(item.rankDelta)}`}
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-2.5 pr-4 font-sans text-xs text-foreground">
-                          {item.chunk.title}
-                        </td>
-                        <td className="py-2.5 pr-4">
-                          <div className="flex items-center gap-2">
-                            <div className="h-1.5 w-16 overflow-hidden rounded-full bg-surface-2">
-                              <div
-                                className="h-full rounded-full bg-warn"
-                                style={{ width: `${Math.max(4, Math.round(item.bm25Norm * 100))}%` }}
-                              />
-                            </div>
-                            <span className="text-mute">
-                              {item.bm25Score.toFixed(2)} (#{item.bm25Rank})
-                            </span>
+              <div className="border-t border-line px-4 py-4 sm:px-5 md:px-7">
+                {/* Mobile stacked trace cards — zero horizontal scroll */}
+                <div className="space-y-2.5 md:hidden">
+                  {result.results.map((item) => (
+                    <button
+                      key={`mob-${item.chunk.id}`}
+                      type="button"
+                      onClick={() => {
+                        setActiveCitation(item.finalRank);
+                        setActiveChunkId(item.chunk.id);
+                        setViewMode("citations");
+                      }}
+                      className="block w-full rounded-2xl border border-line bg-surface p-3.5 text-left transition active:border-accent/50"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 font-mono text-[11px] tabular-nums">
+                            <span className="font-semibold text-accent">#{item.finalRank}</span>
+                            {item.rankDelta !== 0 && (
+                              <span className={item.rankDelta > 0 ? "text-ok" : "text-dim"}>
+                                {item.rankDelta > 0 ? `↑${item.rankDelta}` : `↓${Math.abs(item.rankDelta)}`}
+                              </span>
+                            )}
                           </div>
-                        </td>
-                        <td className="py-2.5 pr-4">
-                          <div className="flex items-center gap-2">
-                            <div className="h-1.5 w-16 overflow-hidden rounded-full bg-surface-2">
-                              <div
-                                className="h-full rounded-full bg-info"
-                                style={{ width: `${Math.max(4, Math.round(item.vectorNorm * 100))}%` }}
-                              />
-                            </div>
-                            <span className="text-mute">
-                              {item.vectorScore.toFixed(3)} (#{item.vectorRank})
-                            </span>
-                          </div>
-                        </td>
-                        <td className="py-2.5 pr-4 text-mute">{item.rrfScore.toFixed(4)}</td>
-                        <td className="py-2.5 text-right font-semibold text-accent">
+                          <p className="mt-1 text-xs font-medium text-foreground">{item.chunk.title}</p>
+                        </div>
+                        <span className="shrink-0 font-mono text-xs font-semibold text-accent tabular-nums">
                           {item.rerankScore.toFixed(3)}
-                        </td>
+                        </span>
+                      </div>
+
+                      <div className="mt-3 grid grid-cols-2 gap-3 font-mono text-[10px] tabular-nums">
+                        <div>
+                          <div className="mb-1 flex justify-between text-mute">
+                            <span>BM25</span>
+                            <span>{item.bm25Score.toFixed(2)} (#{item.bm25Rank})</span>
+                          </div>
+                          <div className="h-1.5 overflow-hidden rounded-full bg-surface-2">
+                            <div
+                              className="h-full rounded-full bg-warn"
+                              style={{ width: `${Math.max(4, Math.round(item.bm25Norm * 100))}%` }}
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <div className="mb-1 flex justify-between text-mute">
+                            <span>Cosine</span>
+                            <span>{item.vectorScore.toFixed(3)} (#{item.vectorRank})</span>
+                          </div>
+                          <div className="h-1.5 overflow-hidden rounded-full bg-surface-2">
+                            <div
+                              className="h-full rounded-full bg-info"
+                              style={{ width: `${Math.max(4, Math.round(item.vectorNorm * 100))}%` }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <p className="mt-2 font-mono text-[10px] text-dim tabular-nums">
+                        RRF {item.rrfScore.toFixed(4)}
+                      </p>
+                    </button>
+                  ))}
+                </div>
+
+                {/* Desktop 6-column table */}
+                <div className="hidden overflow-x-auto md:block">
+                  <table className="w-full min-w-[620px] text-left font-mono text-[11px] tabular-nums">
+                    <thead>
+                      <tr className="border-b border-line text-dim">
+                        <th className="pb-2 pr-4 font-normal">Final</th>
+                        <th className="pb-2 pr-4 font-normal">Chunk</th>
+                        <th className="pb-2 pr-4 font-normal">BM25 (Rank)</th>
+                        <th className="pb-2 pr-4 font-normal">Cosine (Rank)</th>
+                        <th className="pb-2 pr-4 font-normal">RRF Score</th>
+                        <th className="pb-2 font-normal text-right">Reranked</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-line/60">
+                      {result.results.map((item) => (
+                        <tr
+                          key={item.chunk.id}
+                          className="cursor-pointer transition hover:bg-foreground/[0.03]"
+                          onClick={() => {
+                            setActiveCitation(item.finalRank);
+                            setActiveChunkId(item.chunk.id);
+                            setViewMode("citations");
+                          }}
+                        >
+                          <td className="py-2.5 pr-4">
+                            <span className="text-accent">#{item.finalRank}</span>
+                            {item.rankDelta !== 0 && (
+                              <span
+                                className={`ml-1.5 text-[10px] ${
+                                  item.rankDelta > 0 ? "text-ok" : "text-dim"
+                                }`}
+                              >
+                                {item.rankDelta > 0 ? `↑${item.rankDelta}` : `↓${Math.abs(item.rankDelta)}`}
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-2.5 pr-4 font-sans text-xs text-foreground">
+                            {item.chunk.title}
+                          </td>
+                          <td className="py-2.5 pr-4">
+                            <div className="flex items-center gap-2">
+                              <div className="h-1.5 w-16 overflow-hidden rounded-full bg-surface-2">
+                                <div
+                                  className="h-full rounded-full bg-warn"
+                                  style={{ width: `${Math.max(4, Math.round(item.bm25Norm * 100))}%` }}
+                                />
+                              </div>
+                              <span className="text-mute">
+                                {item.bm25Score.toFixed(2)} (#{item.bm25Rank})
+                              </span>
+                            </div>
+                          </td>
+                          <td className="py-2.5 pr-4">
+                            <div className="flex items-center gap-2">
+                              <div className="h-1.5 w-16 overflow-hidden rounded-full bg-surface-2">
+                                <div
+                                  className="h-full rounded-full bg-info"
+                                  style={{ width: `${Math.max(4, Math.round(item.vectorNorm * 100))}%` }}
+                                />
+                              </div>
+                              <span className="text-mute">
+                                {item.vectorScore.toFixed(3)} (#{item.vectorRank})
+                              </span>
+                            </div>
+                          </td>
+                          <td className="py-2.5 pr-4 text-mute">{item.rrfScore.toFixed(4)}</td>
+                          <td className="py-2.5 text-right font-semibold text-accent">
+                            {item.rerankScore.toFixed(3)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             )}
           </div>
