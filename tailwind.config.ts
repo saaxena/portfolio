@@ -7,38 +7,37 @@ const config: Config = {
     extend: {
       colors: {
         background: "var(--bg)",
+        surface: "var(--surface)",
+        "surface-2": "var(--surface-2)",
         foreground: "var(--fg)",
         mute: "var(--mute)",
+        dim: "var(--dim)",
         line: "var(--line)",
+        "line-strong": "var(--line-strong)",
         accent: "var(--accent)",
+        "accent-soft": "var(--accent-soft)",
         "accent-fg": "var(--accent-fg)",
+        ok: "var(--ok)",
+        warn: "var(--warn)",
+        info: "var(--info)",
       },
       fontFamily: {
         display: ["var(--font-display)", "sans-serif"],
         sans: ["var(--font-sans)", "sans-serif"],
+        mono: ["var(--font-mono)", "monospace"],
       },
       animation: {
-        spotlight: "spotlight 2s ease 0.25s 1 forwards",
-        marquee: "marquee 38s linear infinite",
-        beam: "beam 8s linear infinite",
-        pulseSoft: "pulseSoft 3.2s ease-in-out infinite",
+        pulseSoft: "pulseSoft 3s ease-in-out infinite",
+        cursorBlink: "cursorBlink 1s steps(2, start) infinite",
       },
       keyframes: {
-        spotlight: {
-          "0%": { opacity: "0", transform: "translate(-72%, -62%) scale(0.5)" },
-          "100%": { opacity: "1", transform: "translate(-50%, -40%) scale(1)" },
-        },
-        marquee: {
-          "0%": { transform: "translateX(0)" },
-          "100%": { transform: "translateX(-50%)" },
-        },
-        beam: {
-          "0%": { strokeDashoffset: "220" },
-          "100%": { strokeDashoffset: "0" },
-        },
         pulseSoft: {
-          "0%, 100%": { opacity: "0.35" },
+          "0%, 100%": { opacity: "0.4" },
           "50%": { opacity: "1" },
+        },
+        cursorBlink: {
+          "0%, 100%": { opacity: "1" },
+          "50%": { opacity: "0" },
         },
       },
     },
