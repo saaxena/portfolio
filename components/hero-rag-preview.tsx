@@ -6,7 +6,7 @@ import { runHybridRagQuery } from "@/lib/rag-engine";
 
 const QUICK_PROMPTS = [
   "Rank 13 Radiology?",
-  "1M RPS architecture?",
+  "GoPulse Go API?",
   "Why hire for RAG?",
 ];
 

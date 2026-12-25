@@ -424,7 +424,7 @@ function synthesizeAnswer(
   if (!ranked.length) {
     return {
       headline: "No matching context found",
-      segments: [{ text: "Try asking about RAG pipelines, the Rank 13 Radiology challenge, the 1M RPS Node.js architecture, or Fincorp India.", citations: [] }],
+      segments: [{ text: "Try asking about RAG pipelines, the Rank 13 Radiology challenge, the GoPulse Go API & traffic lab, or Fincorp India.", citations: [] }],
     };
   }
 

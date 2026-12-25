@@ -23,6 +23,7 @@ export const site = {
     "LLM Engineer",
     "TypeScript",
     "Node.js",
+    "Go",
     "Pinecone",
     "FAISS",
     "pgvector",
@@ -30,9 +31,9 @@ export const site = {
   ],
 };
 
-export const about = `I am a Backend and Generative AI Engineer with 1.5+ years of experience shipping production REST APIs, RAG pipelines, and LLM applications. I work in Python (FastAPI) and TypeScript (Node.js, Express.js, Fastify, React), and I build retrieval systems with LangChain, LangGraph, Hugging Face, Pinecone, FAISS, and pgvector.
+export const about = `I am a Backend and Generative AI Engineer with 1.5+ years of experience shipping production REST APIs, RAG pipelines, and LLM applications. I work in Python (FastAPI), Go (net/http), and TypeScript (Node.js, Express.js, React), and I build retrieval systems with LangChain, LangGraph, Hugging Face, Pinecone, FAISS, and pgvector.
 
-I care about systems that stay correct under load: structured generation, evaluation, caching, and backends that can take real traffic. Recently I ranked 13 on a Kaggle hiring-challenge leaderboard for structured radiology report generation, and I implemented a Node.js architecture designed for 1,000,000 requests per second.`;
+I care about systems that stay correct under load: structured generation, evaluation, caching, and backends that can take real traffic. Recently I ranked 13 on a Kaggle hiring-challenge leaderboard for structured radiology report generation, and I built GoPulse — a zero-dependency Go 1.24 high-throughput API and traffic lab simulating 100 to 1,000,000 RPS across 1M distinct users.`;
 
 export const experience = {
   role: "Software Developer",
@@ -75,18 +76,19 @@ export const projects: Project[] = [
     metric: "Rank 13",
   },
   {
-    slug: "node-1m-rps",
-    title: "High-Throughput Node.js API",
-    year: "2025",
-    stack: ["Node.js", "Express.js", "Fastify", "Redis Cluster", "PostgreSQL", "PM2"],
+    slug: "gopulse-go-api",
+    title: "GoPulse — High-Throughput Go API & Traffic Lab",
+    year: "2026",
+    stack: ["Go", "net/http", "SO_REUSEPORT", "sync.Pool", "SSE", "Linux"],
     summary:
-      "A Node.js architecture with Express, Fastify, Redis cluster, PostgreSQL, and PM2 designed to handle one million requests per second.",
+      "A zero-dependency Go 1.24 benchmarking API, 3-mode traffic simulator (100 to 1M RPS & 1M distinct users), and live SSE telemetry console.",
     points: [
-      "Standalone and Redis cluster modes, PM2 process clustering.",
-      "Postgres seeding up to 20 million rows and a Postgres-to-Redis hot-read path.",
+      "In-process benchmarks (4 vCPU Xeon): /api/static at 159.2 ns/op (~6.28M ops/s, 0 allocs/op); pooled JSON 5.8× faster than encoding/json; 64-shard map 3.0× faster under 25% writes.",
+      "Real HTTP loopback mode, direct in-process handler mode, and live-calibrated 1M RPS AWS fleet/cost/bottleneck model.",
+      "Lock-free 64-shard counters, 24-bucket latency histogram, 125 KB exact 1M-user atomic bitmap, SO_REUSEPORT, and sharded 429 rate limiting.",
     ],
-    href: "",
-    metric: "1M RPS",
+    href: "https://github.com/saaxena/gopulse",
+    metric: "Go · 1M Lab",
   },
   {
     slug: "document-intelligence",
@@ -157,11 +159,11 @@ export const liveWork: LiveWork[] = [
 export const skillGroups = [
   {
     label: "Languages",
-    items: ["Python", "TypeScript", "JavaScript", "C++", "SQL"],
+    items: ["Python", "Go", "TypeScript", "JavaScript", "C++", "SQL"],
   },
   {
     label: "Backend & frontend",
-    items: ["FastAPI", "Node.js", "Express.js", "Fastify", "React", "REST APIs", "JWT", "RBAC", "PM2"],
+    items: ["FastAPI", "Go net/http", "Node.js", "Express.js", "React", "REST APIs", "SSE", "JWT", "RBAC"],
   },
   {
     label: "Data & vectors",

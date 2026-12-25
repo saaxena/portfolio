@@ -25,17 +25,17 @@ const ADARSH_SKILLS: CanonicalSkill[] = [
 
   // Backend & APIs
   { label: "FastAPI", category: "Backend & APIs", aliases: ["fastapi"], evidence: "Production Python REST APIs & Document Intelligence backend", sectionId: "document-intelligence" },
-  { label: "Node.js", category: "Backend & APIs", aliases: ["node.js", "nodejs", "node js"], evidence: "Fincorp India APIs & 1M RPS High-Throughput Architecture", sectionId: "node-1m-rps" },
+  { label: "Node.js", category: "Backend & APIs", aliases: ["node.js", "nodejs", "node js"], evidence: "Fincorp India APIs & FAQ-DETECT backend", sectionId: "work" },
   { label: "Express.js", category: "Backend & APIs", aliases: ["express", "express.js", "expressjs"], evidence: "Production REST APIs & FAQ-DETECT webhook server", sectionId: "faq-detect" },
-  { label: "Fastify", category: "Backend & APIs", aliases: ["fastify"], evidence: "High-throughput Node.js 1M RPS service layer", sectionId: "node-1m-rps" },
+  { label: "Go (Golang)", category: "Backend & APIs", aliases: ["go", "golang", "net/http", "goroutines"], evidence: "GoPulse zero-dependency Go 1.24 API & 1M RPS/user traffic lab", sectionId: "gopulse-go-api" },
   { label: "React", category: "Backend & APIs", aliases: ["react", "next.js", "nextjs", "frontend"], evidence: "FAQ-DETECT UI, Neon Grid, Twitter Card & Next.js portfolio", sectionId: "labs" },
   { label: "REST APIs", category: "Backend & APIs", aliases: ["rest api", "rest apis", "restful", "webhooks", "microservices"], evidence: "1.5+ yrs designing scalable production REST APIs & webhooks", sectionId: "work" },
   { label: "JWT & RBAC", category: "Backend & APIs", aliases: ["jwt", "rbac", "auth", "authentication", "authorization", "oauth"], evidence: "Production JWT auth & RBAC access control at Fincorp India", sectionId: "work" },
-  { label: "PM2 & High Throughput", category: "Backend & APIs", aliases: ["pm2", "high throughput", "high-throughput", "low latency", "caching", "scale", "scalability"], evidence: "1M RPS architecture with PM2 clustering & Redis hot-read path", sectionId: "node-1m-rps" },
+  { label: "High Throughput & Concurrency", category: "Backend & APIs", aliases: ["high throughput", "high-throughput", "low latency", "caching", "scale", "scalability", "concurrency", "rate limiting", "benchmarking"], evidence: "GoPulse (6.28M in-proc ops/s, 0 allocs/op, 64-shard map & 429 limiter)", sectionId: "gopulse-go-api" },
 
   // Data & Vectors
-  { label: "PostgreSQL", category: "Data & Vectors", aliases: ["postgres", "postgresql", "sql database", "rdbms"], evidence: "Fincorp India prod DB & 20M-row seeded benchmark pipeline", sectionId: "node-1m-rps" },
-  { label: "Redis", category: "Data & Vectors", aliases: ["redis", "redis cluster", "in-memory cache"], evidence: "Redis standalone & cluster hot-read path for 1M RPS", sectionId: "node-1m-rps" },
+  { label: "PostgreSQL", category: "Data & Vectors", aliases: ["postgres", "postgresql", "sql database", "rdbms"], evidence: "Production relational DB & pgvector at Fincorp India", sectionId: "work" },
+  { label: "Redis", category: "Data & Vectors", aliases: ["redis", "redis cluster", "in-memory cache"], evidence: "Production caching & low-latency APIs at Fincorp India", sectionId: "work" },
   { label: "Pinecone", category: "Data & Vectors", aliases: ["pinecone"], evidence: "Production vector search in Fincorp India RAG pipelines", sectionId: "work" },
   { label: "FAISS", category: "Data & Vectors", aliases: ["faiss"], evidence: "Fast local vector indexing in Doc Intelligence & RAG", sectionId: "document-intelligence" },
   { label: "pgvector", category: "Data & Vectors", aliases: ["pgvector", "postgres vector"], evidence: "Hybrid relational + vector retrieval on PostgreSQL", sectionId: "document-intelligence" },
@@ -52,19 +52,19 @@ const ADARSH_SKILLS: CanonicalSkill[] = [
   { label: "Python", category: "Languages & Cloud", aliases: ["python", "py"], evidence: "Primary AI/ML & FastAPI backend language", sectionId: "skills" },
   { label: "TypeScript", category: "Languages & Cloud", aliases: ["typescript", "ts"], evidence: "Primary backend/frontend language at Fincorp India & live apps", sectionId: "skills" },
   { label: "JavaScript", category: "Languages & Cloud", aliases: ["javascript", "js"], evidence: "Production Node.js & React ecosystems", sectionId: "skills" },
-  { label: "SQL", category: "Languages & Cloud", aliases: ["sql", "queries"], evidence: "Relational schemas & 20M-row Postgres seeding/querying", sectionId: "node-1m-rps" },
+  { label: "SQL", category: "Languages & Cloud", aliases: ["sql", "queries"], evidence: "Relational schemas & production PostgreSQL querying", sectionId: "work" },
   { label: "C++", category: "Languages & Cloud", aliases: ["c++", "cpp"], evidence: "Core programming language listed in skill groups", sectionId: "skills" },
   { label: "Docker", category: "Languages & Cloud", aliases: ["docker", "container", "containers", "containerized"], evidence: "Containerized production deployments at Fincorp India", sectionId: "work" },
   { label: "AWS", category: "Languages & Cloud", aliases: ["aws", "amazon web services", "cloud"], evidence: "Production cloud deployments at Fincorp India", sectionId: "work" },
 ];
 
 const EXTERNAL_GAPS: Array<{ label: string; regex: RegExp; note: string }> = [
-  { label: "Kubernetes", regex: /\b(kubernetes|k8s)\b/i, note: "Not listed (uses Docker & PM2 clustering today)" },
+  { label: "Kubernetes", regex: /\b(kubernetes|k8s)\b/i, note: "Not listed (uses Docker & multi-listener Linux scaling today)" },
   { label: "PyTorch / Fine-tuning", regex: /\b(pytorch|fine-?tun|lora|qlora|peft)\b/i, note: "Focus is on RAG, prompting & evals rather than GPU training" },
-  { label: "Kafka / Event Streaming", regex: /\b(kafka|rabbitmq|pulsar)\b/i, note: "Not listed (uses Redis Cluster & webhooks)" },
+  { label: "Kafka / Event Streaming", regex: /\b(kafka|rabbitmq|pulsar)\b/i, note: "Not listed (uses Redis & webhooks)" },
   { label: "Terraform / IaC", regex: /\b(terraform|pulumi|cloudformation)\b/i, note: "Infrastructure-as-Code not explicitly listed" },
-  { label: "GraphQL / gRPC", regex: /\b(graphql|grpc)\b/i, note: "Focus is on high-throughput REST APIs & FastAPI/Fastify" },
-  { label: "Go / Rust / Java", regex: /\b(golang|\bgo\b|rust|java|spring boot)\b/i, note: "Core languages are Python, TypeScript, JS, C++ & SQL" },
+  { label: "GraphQL / gRPC", regex: /\b(graphql|grpc)\b/i, note: "Focus is on high-throughput REST APIs & SSE" },
+  { label: "Rust / Java", regex: /\b(rust|java|spring boot)\b/i, note: "Core languages are Python, Go, TypeScript, JS, C++ & SQL" },
   { label: "5+ yrs Seniority", regex: /\b([5-9]|1[0-9])\+\s*years\b/i, note: "1.5+ years shipped experience (high-velocity early-career)" },
   { label: "Milvus / Qdrant / Weaviate", regex: /\b(milvus|qdrant|weaviate|chroma)\b/i, note: "Uses Pinecone, FAISS & pgvector (concepts transfer directly)" },
   { label: "GCP / Azure", regex: /\b(gcp|google cloud|azure)\b/i, note: "Cloud deployment experience listed on AWS + Docker" },
@@ -121,12 +121,12 @@ Must-have skills:
     companyStyle: "Scale-up",
     text: `Join as a Forward Deployed Engineer building customer-facing AI systems and ultra-low-latency APIs.
 You will work with:
-- TypeScript, Node.js, Express.js, or Fastify + Python backend services
+- TypeScript, Node.js, Express.js, Go, or Python backend services
 - React frontends for internal demos and rapid customer prototypes
-- High-throughput API architecture, Redis Cluster caching, PostgreSQL scaling
+- High-throughput API architecture, concurrency, benchmarking, and caching
 - Production LLM applications, webhooks, tool calling, and RAG pipelines
 - Docker, AWS deployments, and direct evaluation with customer metrics
-- Bonus: Go or Kafka experience`,
+- Bonus: Kafka or Kubernetes experience`,
   },
 ];
 
@@ -163,7 +163,7 @@ export function analyzeJobDescription(jdText: string): MatchResult {
     const matchedInCat = matchedSkills.filter((s) => s.category === category).length;
     // Estimate requested count in category realistically based on matched + relevant gaps
     const gapBoost = gaps.filter((g) => {
-      if (category === "Languages & Cloud") return /Kubernetes|Go \/ Rust|Terraform|GCP/.test(g.label);
+      if (category === "Languages & Cloud") return /Kubernetes|Rust \/ Java|Terraform|GCP/.test(g.label);
       if (category === "Data & Vectors") return /Milvus|Kafka/.test(g.label);
       if (category === "ML & Eval") return /PyTorch|LLMOps/.test(g.label);
       if (category === "Backend & APIs") return /GraphQL/.test(g.label);
@@ -206,7 +206,7 @@ export function analyzeJobDescription(jdText: string): MatchResult {
     `CANDIDATE BRIEF — Adarsh Mohan (Backend & Generative AI Engineer)`,
     `Fit Assessment: ${overallScore}% (${verdict}) · Semantic similarity: ${semanticScore}%`,
     `Matched Evidence (${matchedSkills.length}): ${topMatched || "General backend & GenAI overlap"}`,
-    `Proof Points: Rank 13 Natoe.ai Kaggle Radiology challenge (-68% RES, 41 pytest tests) · 1M RPS Node.js/Redis Cluster architecture · 1.5+ yrs Fincorp India shipping FastAPI, Node.js & production RAG.`,
+    `Proof Points: Rank 13 Natoe.ai Kaggle Radiology challenge (-68% RES, 41 pytest tests) · GoPulse Go 1.24 API & 1M RPS/user traffic lab (6.28M in-proc ops/s, 0 allocs/op) · 1.5+ yrs Fincorp India shipping FastAPI, Node.js & production RAG.`,
     gapSummary,
     `Contact: adarshsaxenaa@outlook.com · +91 70707 20606 · github.com/saaxena`,
   ].join("\n");

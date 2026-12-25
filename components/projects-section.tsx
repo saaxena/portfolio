@@ -122,62 +122,179 @@ function RadiologySimulator() {
   );
 }
 
-function ThroughputSimulator() {
-  const [cacheHit, setCacheHit] = useState(98);
-  const totalRps = 1_000_000;
-  const redisRps = Math.round(totalRps * (cacheHit / 100));
-  const pgRps = totalRps - redisRps;
-  const pgPct = ((pgRps / totalRps) * 100).toFixed(1);
-  const estP99Ms = cacheHit >= 98 ? "4.2 ms" : cacheHit >= 90 ? "18.5 ms" : "142+ ms";
+const GOPULSE_PROFILES = [
+  {
+    id: "static",
+    label: "/api/static",
+    note: "Pre-serialized []byte baseline",
+    nsPerOp: 159.2,
+    bytesPerOp: 0,
+    allocsPerOp: 0,
+    respBytes: 559,
+    httpFactor: 0.06,
+  },
+  {
+    id: "dynamic-pooled",
+    label: "/api/dynamic (pooled)",
+    note: "sync.Pool zero-reflection JSON (5.8× faster)",
+    nsPerOp: 245.6,
+    bytesPerOp: 0,
+    allocsPerOp: 0,
+    respBytes: 286,
+    httpFactor: 0.08,
+  },
+  {
+    id: "dynamic-naive",
+    label: "/api/dynamic (naive)",
+    note: "encoding/json.Marshal reflection baseline",
+    nsPerOp: 1415.0,
+    bytesPerOp: 960,
+    allocsPerOp: 13,
+    respBytes: 286,
+    httpFactor: 0.08,
+  },
+  {
+    id: "lookup-sharded",
+    label: "/api/lookup (64-shard)",
+    note: "25% writes across 64 RWMutex shards (3.0× faster)",
+    nsPerOp: 226.4,
+    bytesPerOp: 0,
+    allocsPerOp: 0,
+    respBytes: 168,
+    httpFactor: 0.06,
+  },
+  {
+    id: "lookup-rwmutex",
+    label: "/api/lookup (RWMutex)",
+    note: "25% writes on single global lock",
+    nsPerOp: 688.5,
+    bytesPerOp: 0,
+    allocsPerOp: 0,
+    respBytes: 168,
+    httpFactor: 0.06,
+  },
+] as const;
 
-  const nodes = [
-    { icon: Layers, label: "Edge + PM2 Cluster", detail: "Multi-core Node.js workers", stat: "1,000,000 req/s" },
-    { icon: Server, label: "Fastify / Express", detail: "Zero-overhead hot route", stat: "Stateless" },
-    { icon: ShieldCheck, label: "Redis Cluster", detail: "Hot-read cache tier", stat: `${redisRps.toLocaleString()} req/s` },
-    { icon: Database, label: "PostgreSQL (20M)", detail: "Seeded cold source of truth", stat: `${pgRps.toLocaleString()} req/s` },
+function GoPulseSimulator() {
+  const [profileId, setProfileId] = useState<(typeof GOPULSE_PROFILES)[number]["id"]>("static");
+  const [targetRps, setTargetRps] = useState(1_000_000);
+  const [keepAlivePct, setKeepAlivePct] = useState(92);
+  const [cdnPct, setCdnPct] = useState(0);
+
+  const prof = GOPULSE_PROFILES.find((p) => p.id === profileId) ?? GOPULSE_PROFILES[0];
+  const inProcOpsPerSec = 1e9 / prof.nsPerOp; // Go RunParallel ns/op is aggregate wall time across all 4 cores
+  const estHostHttpRps = Math.max(100, inProcOpsPerSec * prof.httpFactor);
+  const tlsNewFrac = 1 - keepAlivePct / 100;
+  const originRps = targetRps * (1 - cdnPct / 100);
+  // Scale 4-vCPU host estimate to c7i.2xlarge (8 vCPU, 0.92 efficiency) with TLS handshake penalty
+  const ec2NodeCap = estHostHttpRps * (8 / 4) * 0.92 * (1 / (1 + tlsNewFrac * 2.8));
+  const wireBytes = prof.respBytes + 260;
+  const egressGbps = (targetRps * wireBytes * 8) / 1e9;
+  const originGbps = (originRps * wireBytes * 8) / 1e9;
+  const estPpsM = (originRps * (2 + tlsNewFrac * 4)) / 1e6;
+  const nodes = Math.max(1, Math.ceil(originRps / ec2NodeCap), Math.ceil(originGbps / (12.5 * 0.75)), Math.ceil(estPpsM / (1.25 * 0.8)));
+  const egressDayUsd = ((egressGbps * 3600) / 8) * 0.09 * 24;
+  const portLimitHit = targetRps * tlsNewFrac > 25_000;
+  const ppsLimitHit = (targetRps * (2 + tlsNewFrac * 4)) / 1e6 > 1.25 * 0.8;
+
+  const cards = [
+    { icon: Layers, label: "Measured Handler", detail: `${prof.nsPerOp} ns/op · ${prof.allocsPerOp} allocs`, stat: `${Math.round(inProcOpsPerSec / 1000).toLocaleString()}K ops/s` },
+    { icon: Server, label: "c7i.2xlarge Fleet", detail: `${Math.round(ec2NodeCap / 1000).toLocaleString()}K est. HTTP/node`, stat: `${nodes} node${nodes > 1 ? "s" : ""}` },
+    { icon: ShieldCheck, label: "Origin Egress", detail: `${estPpsM.toFixed(2)}M origin PPS`, stat: `${egressGbps.toFixed(2)} Gbps` },
+    { icon: Database, label: "Est. Egress Cost", detail: "AWS internet egress (~$0.09/GB)", stat: `$${Math.round(egressDayUsd).toLocaleString()}/day` },
   ];
 
   return (
-    <div className="space-y-5">
-      <div className="rounded-2xl border border-line bg-background p-4">
-        <div className="mb-2 flex items-center justify-between font-mono text-xs">
-          <span className="text-mute">Redis Hot-Read Cache Hit Rate</span>
-          <span className="text-accent tabular-nums">{cacheHit}%</span>
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-1.5">
+        {GOPULSE_PROFILES.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => setProfileId(p.id)}
+            className={`rounded-full border px-3 py-1 font-mono text-[11px] transition ${
+              profileId === p.id
+                ? "border-accent/50 bg-accent-soft text-accent"
+                : "border-line text-mute hover:text-foreground"
+            }`}
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+      <p className="text-xs text-mute">
+        {prof.note} — {prof.bytesPerOp} B/op, {prof.allocsPerOp} allocs/op measured via <code className="text-foreground">go test -benchmem</code> on 4-vCPU Xeon (Go 1.24).
+      </p>
+
+      <div className="grid gap-4 rounded-2xl border border-line bg-background p-4 sm:grid-cols-3">
+        <div>
+          <div className="mb-1.5 flex justify-between font-mono text-[11px]">
+            <span className="text-mute">Target RPS</span>
+            <span className="text-accent tabular-nums">{targetRps.toLocaleString()}</span>
+          </div>
+          <input
+            type="range"
+            min={10000}
+            max={1_000_000}
+            step={10000}
+            value={targetRps}
+            onChange={(e) => setTargetRps(Number(e.target.value))}
+            aria-label="Target RPS"
+            className="precision-slider w-full"
+          />
         </div>
-        <input
-          type="range"
-          min={50}
-          max={99.5}
-          step={0.5}
-          value={cacheHit}
-          onChange={(e) => setCacheHit(Number(e.target.value))}
-          aria-label="Redis cache hit rate"
-          className="precision-slider w-full"
-        />
-        <div className="mt-2 flex justify-between font-mono text-[10px] text-dim tabular-nums">
-          <span>50% (DB saturated)</span>
-          <span>99.5% (Hot-read ideal)</span>
+        <div>
+          <div className="mb-1.5 flex justify-between font-mono text-[11px]">
+            <span className="text-mute">Keep-Alive Reuse</span>
+            <span className="text-foreground tabular-nums">{keepAlivePct}%</span>
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={99}
+            step={1}
+            value={keepAlivePct}
+            onChange={(e) => setKeepAlivePct(Number(e.target.value))}
+            aria-label="Keep-Alive reuse percent"
+            className="precision-slider w-full"
+          />
+        </div>
+        <div>
+          <div className="mb-1.5 flex justify-between font-mono text-[11px]">
+            <span className="text-mute">CDN Edge Offload</span>
+            <span className="text-foreground tabular-nums">{cdnPct}%</span>
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={95}
+            step={5}
+            value={cdnPct}
+            onChange={(e) => setCdnPct(Number(e.target.value))}
+            aria-label="CDN offload percent"
+            className="precision-slider w-full"
+          />
         </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        {nodes.map((node, i) => {
+        {cards.map((node, i) => {
           const Icon = node.icon;
-          const isDbHot = i === 3 && pgRps > 50_000;
+          const warn = (i === 2 && ppsLimitHit) || (i === 3 && egressDayUsd > 1000);
           return (
             <div
               key={node.label}
               className={`rounded-2xl border p-4 ${
-                isDbHot ? "border-warn/40 bg-warn/[0.04]" : "border-line bg-background"
+                warn ? "border-warn/40 bg-warn/[0.04]" : "border-line bg-background"
               }`}
             >
               <div className="flex items-center justify-between">
-                <Icon className={`h-4 w-4 ${isDbHot ? "text-warn" : "text-accent"}`} />
+                <Icon className={`h-4 w-4 ${warn ? "text-warn" : "text-accent"}`} />
                 <span className="font-mono text-[10px] text-dim">0{i + 1}</span>
               </div>
               <p className="mt-2.5 text-sm font-medium text-foreground">{node.label}</p>
               <p className="text-[11px] text-mute">{node.detail}</p>
-              <p className={`mt-3 font-mono text-sm tabular-nums ${isDbHot ? "text-warn" : "text-accent"}`}>
+              <p className={`mt-2.5 font-mono text-sm tabular-nums ${warn ? "text-warn" : "text-accent"}`}>
                 {node.stat}
               </p>
             </div>
@@ -185,13 +302,14 @@ function ThroughputSimulator() {
         })}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface-2/40 px-4 py-3 font-mono text-xs tabular-nums">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface-2/40 px-4 py-3 font-mono text-[11px] tabular-nums">
         <span>
-          Postgres load shed: <strong className="text-ok">{(100 - Number(pgPct)).toFixed(1)}%</strong>
+          Single-box ports: <strong className={portLimitHit ? "text-warn" : "text-ok"}>{portLimitHit ? "EXCEEDED" : "OK"}</strong>
         </span>
         <span>
-          Illustrative model p99: <strong className="text-foreground">{estP99Ms}</strong>
+          Single-box ENA PPS: <strong className={ppsLimitHit ? "text-warn" : "text-ok"}>{ppsLimitHit ? "EXCEEDED" : "OK"}</strong>
         </span>
+        <span className="text-dim">Calibrated model · Go 1.24 stdlib</span>
       </div>
     </div>
   );
@@ -331,9 +449,9 @@ const LAB_META: Record<string, { label: string; subtitle: string }> = {
     label: "Run Template-Patch Lab",
     subtitle: "Interactive diff · byte-for-byte delta editing vs naive full rewrite",
   },
-  "node-1m-rps": {
-    label: "Simulate Hot-Read Path",
-    subtitle: "Interactive cache-hit ratio calculator across Redis Cluster & Postgres",
+  "gopulse-go-api": {
+    label: "Run GoPulse Benchmark Lab",
+    subtitle: "Interactive Go 1.24 benchmark profiles & live-calibrated 1M RPS AWS fleet estimator",
   },
   "document-intelligence": {
     label: "Test Live Chunker",
@@ -438,7 +556,7 @@ export function ProjectsSection() {
                       rel="noreferrer"
                       className="inline-flex min-h-[38px] items-center gap-1 font-mono text-xs text-accent transition hover:underline"
                     >
-                      Open live <ArrowUpRight className="h-3.5 w-3.5" />
+                      {project.href.includes("github.com/") ? "View source" : "Open live"} <ArrowUpRight className="h-3.5 w-3.5" />
                     </a>
                   ) : (
                     <span className="font-mono text-[11px] text-dim">Interactive lab ready</span>
@@ -496,7 +614,7 @@ export function ProjectsSection() {
 
               <div className="slim-scroll flex-1 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
                 {openProject.slug === "radiology-report-generation" && <RadiologySimulator />}
-                {openProject.slug === "node-1m-rps" && <ThroughputSimulator />}
+                {openProject.slug === "gopulse-go-api" && <GoPulseSimulator />}
                 {openProject.slug === "document-intelligence" && <ChunkingSimulator />}
                 {openProject.slug === "faq-detect" && <FaqSemanticSimulator />}
 
@@ -515,7 +633,7 @@ export function ProjectsSection() {
                       rel="noreferrer"
                       className="inline-flex min-h-[38px] items-center gap-1 text-xs font-medium text-accent hover:underline"
                     >
-                      Open live app <ArrowUpRight className="h-3.5 w-3.5" />
+                      {openProject.href.includes("github.com/") ? "View source on GitHub" : "Open live app"} <ArrowUpRight className="h-3.5 w-3.5" />
                     </a>
                   )}
                 </div>

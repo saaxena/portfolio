@@ -26,7 +26,7 @@ export default function OgImage() {
         <div style={{ fontSize: 78, fontWeight: 700, marginTop: 18 }}>{site.name}</div>
         <div style={{ fontSize: 34, color: "#c9f23d", marginTop: 12 }}>{site.title}</div>
         <div style={{ fontSize: 24, color: "#949aa4", marginTop: 28, maxWidth: 920 }}>
-          Hybrid RAG · BM25 + Vector RRF · JD Fit Analyzer · Rank 13 Radiology · 1M RPS Node.js
+          Hybrid RAG · BM25 + Vector RRF · JD Fit Analyzer · Rank 13 Radiology · GoPulse Go API
         </div>
       </div>
     ),

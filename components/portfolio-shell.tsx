@@ -27,7 +27,7 @@ import { about, certifications, education, experience, faqs, site } from "@/lib/
 
 const IMPACT_METRICS = [
   { value: "Rank 13", label: "Natoe.ai Kaggle Challenge", sub: "−68% RES · 41 unit tests" },
-  { value: "1M RPS", label: "Node.js + Redis Architecture", sub: "20M rows · PM2 clustering" },
+  { value: "0 allocs", label: "GoPulse Go API & Load Lab", sub: "Go 1.24 · 1M RPS/user simulator" },
   { value: "1.5+ yrs", label: "Production Engineering", sub: "FastAPI · Node.js · RAG" },
   { value: "Hybrid RAG", label: "Live In-Browser Engine", sub: "BM25 + Cosine + RRF + PCA" },
 ];

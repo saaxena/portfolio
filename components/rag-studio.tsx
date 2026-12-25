@@ -21,7 +21,7 @@ import { runHybridRagQuery, type RagQueryResult } from "@/lib/rag-engine";
 const PRESET_QUERIES = [
   "Why hire Adarsh for a GenAI / RAG role?",
   "How does the Rank 13 Radiology pipeline avoid hallucinations?",
-  "Explain the 1M RPS Node.js & Redis Cluster architecture",
+  "Explain the GoPulse Go API benchmarks and 1M RPS simulator",
   "Compare his LLM, vector database, and backend stack",
   "What measurable impact did he ship?",
 ];
@@ -162,7 +162,7 @@ export function RagStudio({
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder="Ask about RAG, Radiology, 1M RPS, stack..."
+                  placeholder="Ask about RAG, Radiology, GoPulse Go API, stack..."
                   className="w-full min-w-0 rounded-2xl border border-line-strong bg-background py-3 pl-11 pr-4 text-base text-foreground placeholder:text-dim focus:border-accent focus:outline-none sm:text-sm"
                 />
               </div>
